@@ -1,0 +1,4 @@
+﻿*.md.tmp
+.release-notes.md
+.DS_Store
+Thumbs.db
