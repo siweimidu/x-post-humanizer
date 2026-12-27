@@ -248,14 +248,64 @@ if (!prose && blocks.length) {
   }
 }
 
-// ── 6 条目介绍里的碎 emoji（L18）─────────────────────────────
-// 只管介绍行：引子和结尾允许一处颜文字，那不是「撒碎 emoji」
-for (const b of blocks) {
-  if (!b.intro) continue;
-  if (ANY_EMOJI_RE.test(stripKaomoji(b.intro))) {
-    add('warn', 'L18', b.line + 2, '介绍里塞了 emoji', '条目介绍不撒碎 emoji，删掉（分类标题和颜文字不受此限）');
+// ── 6 emoji 与颜文字（L18 / L19 / L31 / L32 / L33）──────────
+// 规则：必须有，但要贴着情绪；装饰性、撒彩虹、零 emoji 都算病
+const EMOJI_RE = /\p{Extended_Pictographic}/gu;
+const KAOMOJI_RE = /[（(][^）)]{0,14}[ω∀◕ᴗ･ﾟ´`][^）)]{0,14}[）)]|[（(][^）)]{0,14}[）)][^\s，,]{0,4}[✧♡]/u;
+
+// 情绪 emoji：排除功能 🔗、结构标题 emoji、序号 keycap
+const moodEmoji = [];
+lines.forEach((line, i) => {
+  if (isBlank(line) || isLinkLine(line) || isThreadMarkOnly(line)) return;
+  let t = line;
+  if (isCatHead(line)) t = t.replace(CAT_EMOJI_RE, '');
+  t = stripIndexPrefix(t);
+  for (const m of t.matchAll(EMOJI_RE)) {
+    if (m[0] === '🔗') continue;
+    moodEmoji.push({ line: i + 1, ch: m[0] });
   }
+});
+
+const kaomojiCount = (raw.match(new RegExp(KAOMOJI_RE.source, 'gu')) || []).length;
+const moodTotal = moodEmoji.length;
+const moodKinds = new Set(moodEmoji.map((e) => e.ch)).size;
+
+if (moodTotal === 0 && kaomojiCount === 0) {
+  add('warn', 'L31', 0, '全篇一个 emoji 和颜文字都没有', '读起来像通稿，情绪落点上至少放一处，结尾求互动那句最合适');
 }
+if (moodTotal > 6 || (moodKinds > 5 && moodTotal > 4)) {
+  add('warn', 'L19', 0, `情绪 emoji ${moodTotal} 个 / ${moodKinds} 种，撒得有点散`,
+    '全篇 2–4 处最稳，只放在真有情绪的那几句上');
+}
+
+// 同一行连续同款 emoji 超过三个
+lines.forEach((line, i) => {
+  const run = line.match(/(\p{Extended_Pictographic})\1{3,}/u);
+  if (run) {
+    const n = [...run[0]].length; // 按码点算，surrogate pair 不能算两个
+    add('warn', 'L32', i + 1, `连续 ${n} 个同款 emoji`, '连三个是情绪强度，四个起像凑数');
+  }
+});
+
+// 行首装饰 emoji（不是分类标题、不是链接行、不是序号）
+let leadEmojiLines = 0;
+lines.forEach((line, i) => {
+  if (isBlank(line) || isLinkLine(line) || isIndexLine(line) || isCatHead(line) || isThreadMarkOnly(line)) return;
+  if (LEAD_EMOJI_RE.test(line.trim())) {
+    leadEmojiLines++;
+    if (leadEmojiLines > 2) {
+      add('warn', 'L18', i + 1, '又一行拿 emoji 开头', '段首挂 emoji 是 AI 的招牌动作，情绪 emoji 放句中');
+    }
+  }
+});
+
+// 营销腔组合
+const HYPE = /重磅|干货|必看|神器|天花板|绝了|安排上|封神|炸裂|速存/u;
+lines.forEach((line, i) => {
+  if (HYPE.test(line) && EMOJI_RE.test(line)) {
+    add('warn', 'L33', i + 1, '营销词和 emoji 挤在一句', '「🔥重磅」「💎干货」是模板腔，删词或删 emoji');
+  }
+});
 
 // ── 7 模板味 ───────────────────────────────────────────────
 const introLines = blocks.length
