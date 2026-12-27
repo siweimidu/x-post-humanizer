@@ -1,0 +1,49 @@
+电子书和论文的入口就这些，按找书、读经典、查论文、翻古籍排了一遍 (๑•̀ㅂ•́)و✧
+
+找资料的时候从上往下试，基本能覆盖
+
+🔥 一、综合书库
+
+1️⃣ Fuck Anthropic
+🔗 https://fuckanthropic.ru
+站点要先过 Cloudflare 验证，方向是电子书和数字资源，进去自己看
+
+2️⃣ Anna's Archive
+🔗 https://annas-archive.org
+书名、作者、ISBN、DOI 都能搜，命中的是各镜像站的可下载副本，找绝版书先来这
+
+3️⃣ Library Genesis
+🔗 https://libgen.is
+教材和学术书的老库，理科比文科全，下到的是 pdf 和 djvu
+
+📖 二、经典公版
+
+4️⃣ Project Gutenberg
+🔗 https://gutenberg.org
+版权过期的经典基本都在这，epub、mobi、txt 随便挑，中文几乎没有
+
+5️⃣ Standard Ebooks
+🔗 https://standardebooks.org
+同样是公版书，每本都重新排版校对过，封面也重做，读起来像买的
+
+🎓 三、论文与专著
+
+6️⃣ arXiv
+🔗 https://arxiv.org
+物理、数学、CS、统计的预印本，还没正式发表的最新版本都在这，PDF 直下
+
+7️⃣ Sci-Hub
+🔗 https://sci-hub.se
+有 DOI 就能取全文，论文卡在付费墙时用，域名常换
+
+🏮 四、中文古籍
+
+8️⃣ 中国哲学书电子化计划
+🔗 https://ctext.org
+先秦到清的原文，带英译和字词索引，核对引文用这个
+
+9️⃣ 中文维基文库
+🔗 https://zh.wikisource.org
+史书、方志、佛经都收，四书五经只是其中一块，能导出 epub
+
+公版书随便下，当代作品和期刊要看授权，自己判断用途 (｡･ω･｡)ﾉ♡
