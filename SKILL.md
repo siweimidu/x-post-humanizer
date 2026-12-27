@@ -154,7 +154,7 @@ curl.exe -sS -m 20 -o NUL -w '%{remote_ip} %{errormsg}\n' "https://example.org"
 node "<技能目录>/scripts/x-lint.mjs" post.txt
 ```
 
-`<技能目录>` 一般是 `C:/Users/35238/.dsh/skills/x-post-humanizer`。
+`<技能目录>` 换成技能实际安装的位置，常见是 `~/.dsh/skills/x-post-humanizer`（DSH）或 `~/.claude/skills/x-post-humanizer`（Claude Code）。
 
 清单推文直接跑；单条观点推加 `--prose`（跳过三行结构和句号检查）。用错会报「没有识别到任何序号行」，那不是稿子的问题。
 
