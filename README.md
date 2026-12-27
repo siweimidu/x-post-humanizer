@@ -28,8 +28,10 @@
 解压到技能目录即可，Anthropic Agent Skills / DSH / Claude Code 都认这个结构：
 
 ```powershell
-Expand-Archive "X 改写.zip" -DestinationPath "$HOME\.dsh\skills" -Force
+Expand-Archive "x-post-humanizer-v1.0.0.zip" -DestinationPath "$HOME\.dsh\skills" -Force
 ```
+
+压缩包有两种名字，内容完全一样：Release 里是 `x-post-humanizer-v1.0.0.zip`（GitHub 不支持非 ASCII 的 asset 名），本地另存的那份叫 `X 改写.zip`。解压出来的顶层目录都是 `x-post-humanizer/`。
 
 装好后技能名是 `x-post-humanizer`，描述里带 `改写推文`、`去 AI 味`、`这推文太 AI 了`、`资源合集排版` 这类触发词，说一句就自动匹配。
 
