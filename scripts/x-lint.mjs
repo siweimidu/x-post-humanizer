@@ -98,7 +98,9 @@ lines.forEach((line, i) => {
   if (/[：:]/.test(bare) && !isCatHead(line)) add('warn', 'L12', n, '正文出现冒号', '冒号只留给分类标题，正文改成逗号或断开');
 
   const tail = stripNoise(stripUrls(stripKaomoji(stripIndexPrefix(line.replace(/\s+$/u, '')))));
-  if (/[，,、…]$/u.test(tail)) add('error', 'L10', n, '行尾有标点', '句末不加任何标点，删掉行尾符号');
+  // 单条推文里行尾省略号是留白手法，不算违规
+  const tailRe = prose ? /[，,、]$/u : /[，,、…]$/u;
+  if (tailRe.test(tail)) add('error', 'L10', n, '行尾有标点', '句末不加任何标点，删掉行尾符号');
 });
 
 // ── 2 链接行（L15 / L13）────────────────────────────────────
@@ -309,6 +311,8 @@ if (dashCount > 3) add('warn', 'W5', 0, `破折号 ${dashCount} 处`, '超过三
 
 // 介绍过长：逗号分句 > 4，或单行权重 > 80
 for (const it of introLines) {
+  // 整行被引号包住的是引用原文（比如要丢给 AI 的安装指令），一个字都不该动
+  if (/^\s*[「"“][\s\S]*[」"”]\s*$/u.test(it.text)) continue;
   const clauses = it.text.split(/[，,]/u).filter((s) => s.trim()).length;
   const w = weightOf(it.text);
   if (clauses > 4) add('warn', 'L20', it.line, `介绍 ${clauses} 个逗号分句`, '压到一到两句、最多四个分句');
