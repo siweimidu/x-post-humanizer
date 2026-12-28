@@ -14,23 +14,48 @@ const DATA_DIR = path.join(SKILL_DIR, "data");
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const INDEX = path.join(DATA_DIR, "index.jsonl");
 
-// 关键词：钩子词 + 互动门槛。想换方向就改这里
-const KEYWORDS = [
-  "我用 AI min_faves:1000",
-  "整理了 min_faves:2000",
+// 关键词从 data/keywords.txt 读，一行一个；KW_FROM / KW_TO 环境变量可分批
+const KW_FILE = path.join(DATA_DIR, "keywords.txt");
+let KEYWORDS = [
   "千万别 min_faves:2000",
-  "建议 min_faves:2000",
-  "免费 min_faves:2000",
-  "副业 min_faves:1500",
-  "一个晚上 min_faves:1000",
-  "我是怎么 min_faves:1000",
+  "整理了 min_faves:2000",
+  "我是怎么 min_faves:2000",
 ];
+if (fs.existsSync(KW_FILE)) {
+  KEYWORDS = fs
+    .readFileSync(KW_FILE, "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+}
+const FROM = Number(process.env.KW_FROM || 0);
+const TO = Number(process.env.KW_TO || KEYWORDS.length);
+KEYWORDS = KEYWORDS.slice(FROM, TO);
 
 const ROUNDS = 12;       // 每个关键词滚多少屏
 const SETTLE = 2200;     // 每屏等待毫秒
+console.log(`关键词 ${FROM}–${TO} / ${KEYWORDS.length} 个，${ROUNDS} 轮/词`);
 
-const task = await useTaskSpace("x-viral-hunt");
-const page = task.page("p1");
+// 空间可能被关闭（会话结束、用户手动关页），不存在就重建，别让整条流水线停在这里
+let task;
+try {
+  task = await useTaskSpace("x-viral-hunt");
+} catch {
+  console.log("任务空间已关闭，新建一个");
+  task = await createTaskSpace("x-viral-hunt");
+}
+let page = task.page("p1");
+
+// X 单页刷十几次后渲染器会卡死（p.evaluate 15s 超时）。每个关键词开新页，旧的关掉。
+async function renewPage(first) {
+  if (!first) { try { await page.close(); } catch {} }
+  try {
+    page = await task.newPage();
+  } catch {
+    page = task.page("p1");
+  }
+  return page;
+}
 
 const EXTRACT = () => {
   const arts = Array.from(document.querySelectorAll('div[role="article"]'));
@@ -82,28 +107,55 @@ if (fs.existsSync(INDEX)) {
 console.log("已有索引:", seen.size);
 
 const fresh = new Map();
+const written = new Set();
 for (const kw of KEYWORDS) {
-  await page.goto("https://x.com/search?q=" + encodeURIComponent(kw) + "&f=top");
-  await new Promise((r) => setTimeout(r, 4500));
+  await renewPage(written.size === 0);
+  let loaded = false;
+  for (let attempt = 1; attempt <= 3 && !loaded; attempt++) {
+    try {
+      await page.goto("https://x.com/search?q=" + encodeURIComponent(kw) + "&f=top");
+      await new Promise((r) => setTimeout(r, 4500));
+      loaded = true;
+    } catch (e) {
+      console.log(`  goto 失败（第 ${attempt} 次）：${String(e).slice(0, 60)}`);
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+  if (!loaded) { console.log(`[${kw}] 跳过：页面打不开`); continue; }
+
   let stagnant = 0;
+  let kwNew = 0;
   for (let i = 0; i < ROUNDS; i++) {
     let batch = [];
-    try { batch = await page.evaluate(EXTRACT); } catch { batch = []; }
+    try { batch = await page.evaluate(EXTRACT); } catch (e) {
+      console.log(`  evaluate 超时，重开页面：${String(e).slice(0, 40)}`);
+      try { await renewPage(false); await page.goto("https://x.com/search?q=" + encodeURIComponent(kw) + "&f=top"); await new Promise((r) => setTimeout(r, 4000)); } catch {}
+      continue;
+    }
     let added = 0;
     for (const r of batch) {
       if (seen.has(r.status) || fresh.has(r.status)) continue;
       fresh.set(r.status, r);
       added++;
     }
+    kwNew += added;
     if (added === 0) stagnant++; else stagnant = 0;
     if (stagnant >= 3) break;
-    await page.evaluate(() => window.scrollBy(0, document.body.scrollHeight * 0.9));
+    try {
+      await page.evaluate(() => window.scrollBy(0, document.body.scrollHeight * 0.9));
+    } catch {}
     await new Promise((r) => setTimeout(r, SETTLE));
   }
-  console.log(`[${kw}] 累计新增 ${fresh.size}`);
+
+  // 每个关键词一跑完就落盘：浏览器中途挂掉不丢已采的数据
+  if (kwNew > 0) {
+    const rows = Array.from(fresh.values()).filter((r) => !written.has(r.status));
+    if (rows.length) {
+      fs.appendFileSync(INDEX, rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
+      rows.forEach((r) => written.add(r.status));
+    }
+  }
+  console.log(`[${kw}] 本轮新增 ${kwNew} · 累计新增 ${fresh.size} · 已落盘 ${written.size}`);
 }
 
-if (fresh.size) {
-  fs.appendFileSync(INDEX, Array.from(fresh.values()).map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
-}
-console.log("SAVED", INDEX, "新采", fresh.size, "总计", seen.size + fresh.size);
+console.log("SAVED", INDEX, "新采", written.size, "总计", seen.size + written.size);

@@ -3,7 +3,7 @@
 //       （fxtwitter 的搜索/时间线/主页接口已 503/404，但单帖 /2/status 仍可用，一个接口给全所有字段）
 // 跑法：node "<技能目录>/viral-hunt/enrich.mjs" [--min-likes 1000] [--limit 40]
 
-import { execSync } from "node:child_process";
+import { exec } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, appendFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,27 @@ const arg = (k, d) => {
 };
 const MIN_LIKES = arg("--min-likes", 1000);
 const LIMIT = arg("--limit", 40);
+const CONCURRENCY = arg("--concurrency", 5);
+
+const run = (cmd) =>
+  new Promise((res, rej) =>
+    exec(cmd, { timeout: 60000, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) =>
+      err ? rej(err) : res(stdout)
+    )
+  );
+
+// 固定并发的工人池；写入用 appendFileSync，天然串行安全
+async function pool(items, limit, worker) {
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (i < items.length) {
+        const it = items[i++];
+        try { await worker(it); } catch {}
+      }
+    })
+  );
+}
 
 const INDEX = join(DATA, "index.jsonl");
 const DETAIL = join(DATA, "samples.jsonl");
@@ -44,13 +65,11 @@ const todo = rows
 console.log(`候选 ${todo.length} 条（已有样本 ${done.size}，阈值 ${MIN_LIKES}）`);
 
 let ok = 0, fail = 0;
-for (const r of todo) {
+await pool(todo, CONCURRENCY, async (r) => {
   try {
-    const out = execSync(`x-agent-reader x status "${r.status}" --json`, {
-      encoding: "utf8", timeout: 60000, windowsHide: true, shell: "cmd.exe",
-    });
+    const out = await run(`x-agent-reader x status "${r.status}" --json`);
     const j = JSON.parse(out);
-    if (!j.ok) { fail++; console.log("FAIL", r.status, String(j.error).slice(0, 60)); continue; }
+    if (!j.ok) { fail++; console.log("FAIL", r.status, String(j.error).slice(0, 60)); return; }
     const s = j.data.status;
     const a = j.data.author;
     const rec = {
@@ -85,6 +104,5 @@ for (const r of todo) {
     fail++;
     console.log("ERR", r.status, String(e).slice(0, 100));
   }
-  await new Promise((x) => setTimeout(x, 1200));
-}
+});
 console.log(`完成：成功 ${ok}，失败 ${fail}，样本库累计 ${done.size + ok}`);
