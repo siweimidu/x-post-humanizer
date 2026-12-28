@@ -37,23 +37,25 @@ const SETTLE = 2200;     // 每屏等待毫秒
 console.log(`关键词 ${FROM}–${TO} / ${KEYWORDS.length} 个，${ROUNDS} 轮/词`);
 
 // 空间可能被关闭（会话结束、用户手动关页），不存在就重建，别让整条流水线停在这里
+// 上一个 space 跑到 98 个标签页后卡死，换新名字重开
+const SPACE = process.env.HUNT_SPACE || "x-viral-hunt-2";
 let task;
 try {
-  task = await useTaskSpace("x-viral-hunt");
+  task = await useTaskSpace(SPACE);
 } catch {
   console.log("任务空间已关闭，新建一个");
-  task = await createTaskSpace("x-viral-hunt");
+  task = await createTaskSpace(SPACE);
 }
 let page = task.page("p1");
 
-// X 单页刷十几次后渲染器会卡死（p.evaluate 15s 超时）。每个关键词开新页，旧的关掉。
-async function renewPage(first) {
-  if (!first) { try { await page.close(); } catch {} }
+// X 单页刷十几次后渲染器会卡死（evaluate 15s 超时）。
+// 关键：不要用 newPage 累积标签页——上一个版本每词开一页，跑到第 98 个页面时整个 space 卡死。
+// 复用同一个标签，卡住了就 goto about:blank 重置渲染器。
+async function renewPage() {
   try {
-    page = await task.newPage();
-  } catch {
-    page = task.page("p1");
-  }
+    await page.goto("about:blank", { waitUntil: "domcontentloaded" });
+    await new Promise((r) => setTimeout(r, 800));
+  } catch {}
   return page;
 }
 
@@ -109,7 +111,7 @@ console.log("已有索引:", seen.size);
 const fresh = new Map();
 const written = new Set();
 for (const kw of KEYWORDS) {
-  await renewPage(written.size === 0);
+  await renewPage();
   let loaded = false;
   for (let attempt = 1; attempt <= 3 && !loaded; attempt++) {
     try {

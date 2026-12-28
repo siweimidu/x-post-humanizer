@@ -1,0 +1,145 @@
+# viral-hunt 搜索词表：一行一个，`#` 开头是注释
+# 用法：harvest.mjs 读这个文件，环境变量 KW_FROM / KW_TO 分批（0-based，左闭右开）
+# 选词依据（实测 976 条样本 / 34 条素人爆款）：
+#   情绪对立与禁止式劝阻的倍数上限 1300x，工具型 6-90x，两类都要采
+#   AI 类占首元素人的 50%，单独成组
+
+# ── 钩子词 ─────────────────────────────
+千万别 min_faves:2000
+不要 min_faves:3000
+劝你 min_faves:2000
+真的别 min_faves:2000
+后悔 min_faves:3000
+亏了 min_faves:2000
+血亏 min_faves:2000
+整理了 min_faves:2000
+收藏 min_faves:3000
+码住 min_faves:2000
+我是怎么 min_faves:2000
+如何做到 min_faves:2000
+一个晚上 min_faves:1500
+三天 min_faves:2000
+一周 min_faves:2000
+免费 min_faves:3000
+白嫖 min_faves:2000
+0 成本 min_faves:1500
+第一次 min_faves:2000
+小白 min_faves:2000
+新手 min_faves:2000
+说实话 min_faves:3000
+讲真 min_faves:2000
+没人告诉你 min_faves:1500
+潜规则 min_faves:2000
+月入 min_faves:2000
+躺赚 min_faves:2000
+副业 min_faves:2000
+
+# ── AI 类 ─────────────────────────────
+我用 AI min_faves:1500
+AI 帮我 min_faves:2000
+AI 写作 min_faves:2000
+AI 绘画 min_faves:2000
+AI 视频 min_faves:2000
+AI 编程 min_faves:2000
+AI 剪辑 min_faves:1500
+提示词 min_faves:2000
+ChatGPT min_faves:3000
+Claude min_faves:2000
+Grok min_faves:2000
+Midjourney min_faves:2000
+Sora min_faves:2000
+智能体 min_faves:1500
+
+# ── 情绪/生活 ─────────────────────────
+笑死 min_faves:3000
+破防 min_faves:3000
+我悟了 min_faves:2000
+就这 min_faves:2000
+真的会谢 min_faves:2000
+原来 min_faves:3000
+没想到 min_faves:2000
+服了 min_faves:2000
+离谱 min_faves:2000
+太真实了 min_faves:2000
+
+# ── 职场与钱 ──────────────────────────
+职场 min_faves:3000
+面试 min_faves:2000
+工资 min_faves:3000
+裁员 min_faves:2000
+裸辞 min_faves:2000
+老板 min_faves:3000
+同事 min_faves:2000
+省钱 min_faves:3000
+攒钱 min_faves:2000
+理财 min_faves:3000
+租房 min_faves:2000
+买房 min_faves:2000
+
+# ── 关系与对立（倍数上限最高的一组）──────
+恋爱 min_faves:3000
+相亲 min_faves:2000
+结婚 min_faves:3000
+离婚 min_faves:2000
+父母 min_faves:3000
+孩子 min_faves:3000
+育儿 min_faves:2000
+女孩 min_faves:3000
+男生 min_faves:3000
+女生 min_faves:3000
+男人 min_faves:3000
+女人 min_faves:3000
+彩礼 min_faves:2000
+婆媳 min_faves:2000
+
+# ── 技能与学习 ────────────────────────
+考研 min_faves:2000
+留学 min_faves:2000
+英语 min_faves:3000
+写作 min_faves:2000
+剪辑 min_faves:2000
+设计 min_faves:2000
+编程 min_faves:2000
+Excel min_faves:2000
+PPT min_faves:1500
+摄影 min_faves:2000
+做饭 min_faves:2000
+减肥 min_faves:3000
+健身 min_faves:2000
+
+# ── 创业与小生意 ──────────────────────
+创业 min_faves:3000
+开店 min_faves:2000
+带货 min_faves:2000
+独立开发 min_faves:1500
+出海 min_faves:2000
+
+# ── 多语种 ────────────────────────────
+แจกฟรี min_faves:3000
+วิธี min_faves:3000
+無料 min_faves:3000
+使ってみた min_faves:2000
+AI で min_faves:2000
+
+# ── 素人自述词：只有真素人会用的说法，门槛必须低 ──
+没想到火了 min_faves:200
+随手发 min_faves:200
+第一次发帖 min_faves:100
+第一次发推 min_faves:100
+居然火了 min_faves:200
+没想过会 min_faves:200
+一觉醒来 min_faves:500
+这条怎么火了 min_faves:100
+睡不着发的 min_faves:200
+小号 min_faves:200
+没人看 min_faves:100
+自娱自乐 min_faves:200
+碎碎念 min_faves:500
+随手一发 min_faves:100
+没想到这么多人 min_faves:100
+
+# ── 排除蓝 V（X 搜索操作符，用来提纯池子）──
+千万别 -filter:blue_verified min_faves:1000
+没想到 -filter:blue_verified min_faves:1000
+说实话 -filter:blue_verified min_faves:1000
+原来 -filter:blue_verified min_faves:1000
