@@ -1,4 +1,5 @@
-﻿*.md.tmp
+﻿data/
+*.md.tmp
 .release-notes.md
 .DS_Store
 Thumbs.db

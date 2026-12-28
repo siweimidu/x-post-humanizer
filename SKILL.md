@@ -21,8 +21,11 @@ description: Use when 用户要改写的是一段纯文本 X 推文（或从素�
 - 手里有一版推文，读着工整但假，要改成真人写的
 - 手里有一堆网站 / 工具 / 书单，要从零写成一条可发的推文
 - 已经排好版但想让人味更足
+- **要的不只是「像人写的」，还要「有人转」**：先读 `references/viral-playbook.md` 定结构（羞耻式劝阻 / 垂直小众知识 / 场景对话 / 开发者直给 / 禁止+工具 / 损失+清单 / 一句话立场），再回来排
 
 不管：搜帖、抓推文、发帖、渲染成图片卡片（那些走 x-agent-reader / x-post-fetch / x-post2image / x-news-tweet-cards）。
+
+> 人味层解决的是「不假」，爆款层解决的是「有人看」。两层不冲突：先让稿子像人写的，再让它值得转。
 
 ## 2 输入输出
 
@@ -301,6 +304,8 @@ node "<技能目录>/scripts/x-lint.mjs" post.txt --max-weight 25000 --max-chars
 
 - `references/human-tone-rules.md` — 12 条规则全文、实测数据、X 级清单、人审区、改写六原则
 - `references/layout-spec.md` — L1–L30 版式规格
+- `references/viral-playbook.md` — 素人爆款剖析：判据、七种结构、钩子清单、真实样本台账
+- `viral-hunt/` — 爆款采集管线（搜索页采集 / 单帖补全 / 倍数打分 / 蒸馏统计 / 换 IP），用法见其 README
 - `examples/before-after.md` — 真实基线输出与改后对照，逐处标规则
 - `examples/sample-post.txt` — 可直接抄骨架的成品，`error 0 warn 0`
 - `scripts/x-lint.mjs` — 版式与模板味机器校验，支持 `--prose` / `--split` / `--json`
