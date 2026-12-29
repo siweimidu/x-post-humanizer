@@ -32,8 +32,8 @@ const FROM = Number(process.env.KW_FROM || 0);
 const TO = Number(process.env.KW_TO || KEYWORDS.length);
 KEYWORDS = KEYWORDS.slice(FROM, TO);
 
-const ROUNDS = 12;       // 每个关键词滚多少屏
-const SETTLE = 2200;     // 每屏等待毫秒
+const ROUNDS = Number(process.env.HUNT_ROUNDS || 12);   // 每个关键词滚多少屏
+const SETTLE = Number(process.env.HUNT_SETTLE || 2200); // 每屏等待毫秒
 console.log(`关键词 ${FROM}–${TO} / ${KEYWORDS.length} 个，${ROUNDS} 轮/词`);
 
 // 空间可能被关闭（会话结束、用户手动关页），不存在就重建，别让整条流水线停在这里
@@ -86,15 +86,16 @@ const EXTRACT = () => {
     const textEl = a.querySelector("div[lang]");
     const lines = txt.split("\n").map((s) => s.trim()).filter(Boolean);
     const dm = txt.match(/(\d+\s*月\s*\d+\s*日|昨天|\d+\s*小时|\d+\s*分钟|刚刚)/);
-    rows.push({
-      handle: statusA.split("/")[1],
-      status: "https://x.com" + statusA,
-      name: lines[0] || "",
-      date_text: dm ? dm[1] : "",
-      lang: textEl?.getAttribute("lang") || "",
-      text: (textEl?.innerText || "").trim(),
-      ...counts,
-    });
+      rows.push({
+        handle: statusA.split("/")[1],
+        status: "https://x.com" + statusA,
+        name: lines[0] || "",
+        date_text: dm ? dm[1] : "",
+        lang: textEl?.getAttribute("lang") || "",
+        text: (textEl?.innerText || "").trim(),
+        ...counts,
+        kw: "", // 采集后按关键词回填，用于统计每类词的命中率
+      });
   }
   return rows;
 };
@@ -116,10 +117,21 @@ for (const kw of KEYWORDS) {
   for (let attempt = 1; attempt <= 3 && !loaded; attempt++) {
     try {
       await page.goto("https://x.com/search?q=" + encodeURIComponent(kw) + "&f=top");
-      await new Promise((r) => setTimeout(r, 4500));
+      await new Promise((r) => setTimeout(r, Number(process.env.HUNT_GOTO_WAIT || 4500)));
       loaded = true;
     } catch (e) {
       console.log(`  goto 失败（第 ${attempt} 次）：${String(e).slice(0, 60)}`);
+      // 连续失败通常是 X 按 IP 限流，切一个节点再试
+      if (attempt === 2) {
+        try {
+          const { execSync } = await import("node:child_process");
+          execSync(`node "${path.join(SKILL_DIR, "viral-hunt", "rotate-ip.mjs")}" --group ${process.env.HUNT_ROTATE_GROUP || "Twitter"}`, {
+            stdio: "inherit", timeout: 60000, windowsHide: true, shell: "cmd.exe",
+          });
+        } catch (err) {
+          console.log("  换 IP 失败：", String(err).slice(0, 60));
+        }
+      }
       await new Promise((r) => setTimeout(r, 3000));
     }
   }
@@ -137,7 +149,7 @@ for (const kw of KEYWORDS) {
     let added = 0;
     for (const r of batch) {
       if (seen.has(r.status) || fresh.has(r.status)) continue;
-      fresh.set(r.status, r);
+      fresh.set(r.status, { ...r, kw });
       added++;
     }
     kwNew += added;
