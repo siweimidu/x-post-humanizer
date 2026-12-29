@@ -362,6 +362,7 @@ node "<技能目录>/scripts/x-lint.mjs" post.txt --max-weight 25000 --max-chars
 - `references/human-tone-rules.md` — 12 条规则全文、实测数据、X 级清单、人审区、改写六原则
 - `references/layout-spec.md` — L1–L30 版式规格
 - `references/viral-playbook.md` — 素人爆款剖析：判据、七种结构、钩子清单、真实样本台账
+- `references/viral-templates.md` — 十一型模板库：每型给真实样本、可填空骨架、适用场景、选型速查
 - `viral-hunt/` — 爆款采集管线（搜索页采集 / 单帖补全 / 倍数打分 / 蒸馏统计 / 换 IP），用法见其 README
 - `examples/before-after.md` — 真实基线输出与改后对照，逐处标规则
 - `examples/sample-post.txt` — 可直接抄骨架的成品，`error 0 warn 0`
