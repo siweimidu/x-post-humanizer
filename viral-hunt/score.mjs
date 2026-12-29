@@ -26,7 +26,16 @@ if (!existsSync(FILE)) {
   process.exit(2);
 }
 
-const rows = readFileSync(FILE, "utf8").replace(/^\uFEFF/, "").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const rawRows = readFileSync(FILE, "utf8").replace(/^\uFEFF/, "").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+// 同一个帖子可能被不同关键词重复补全，按 url 去重，保留点赞更高的那条
+const dedup = new Map();
+for (const r of rawRows) {
+  const k = r.url || r.status;
+  const prev = dedup.get(k);
+  if (!prev || (r.likes || 0) > (prev.likes || 0)) dedup.set(k, r);
+}
+const rows = [...dedup.values()];
+const dupRemoved = rawRows.length - rows.length;
 
 const monthsSince = (joined) => {
   if (!joined) return null;
@@ -61,7 +70,7 @@ const grass = scored.filter((r) => r.is_grassroots);
 writeFileSync(join(DATA, "scored.jsonl"), scored.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
 writeFileSync(join(DATA, "candidates.jsonl"), grass.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
 
-console.log(`样本 ${scored.length} · 素人爆款 ${grass.length} · 门槛：倍数≥${MIN_RATIO} 且 粉丝≤${MAX_FOLLOWERS}（注册≤${YOUNG_MONTHS}月只作标注）\n`);
+console.log(`样本 ${scored.length}${dupRemoved ? `（已去重 ${dupRemoved} 条）` : ""} · 素人爆款 ${grass.length} · 门槛：倍数≥${MIN_RATIO} 且 粉丝≤${MAX_FOLLOWERS}\n`);
 console.log("倍数   点赞    收藏   收藏率  粉丝    注册    判定      @handle");
 for (const r of scored.slice(0, 30)) {
   const line = [
