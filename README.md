@@ -76,12 +76,18 @@ x-post-humanizer/
 ├── SKILL.md                      五步工作流、六病清单、仲裁表、编号对照
 ├── references/
 │   ├── human-tone-rules.md       12 条规则全文 + 实测数据 + X 级永不改清单
-│   └── layout-spec.md            L1–L30 版式硬规格
+│   ├── layout-spec.md            L1–L30 版式硬规格
+│   ├── viral-playbook.md         素人爆款剖析：判据、结构、样本台账
+│   ├── viral-mechanics.md        502 条实测：13 条机制、双指标陷阱
+│   ├── viral-templates.md        十一型模板库，每型带真实样本与骨架
+│   └── viral-methods-20.md       外部 20 条写作技巧 × 实测对照
 ├── examples/
 │   ├── before-after.md           真实基线稿与改后对照，逐处标规则
 │   └── sample-post.txt           成品样例，error 0 warn 0
 ├── scripts/
-│   └── x-lint.mjs                零依赖校验，381 行
+│   └── x-lint.mjs                零依赖校验（版式 + 模板味 + emoji）
+├── viral-hunt/                   爆款采集与蒸馏（harvest/enrich/score/classify…）
+├── data/keywords.txt             搜索词表（159 组）
 └── LICENSE
 ```
 
