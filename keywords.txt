@@ -143,3 +143,43 @@ AI で min_faves:2000
 没想到 -filter:blue_verified min_faves:1000
 说实话 -filter:blue_verified min_faves:1000
 原来 -filter:blue_verified min_faves:1000
+# ── 第三批：细分垂类与情绪 ──
+结婚彩礼 min_faves:2000
+婆媳关系 min_faves:2000
+原生家庭 min_faves:3000
+独生女 min_faves:2000
+丁克 min_faves:2000
+催婚 min_faves:2000
+恋爱脑 min_faves:3000
+分手 min_faves:3000
+出轨 min_faves:3000
+考公上岸 min_faves:2000
+毕业即失业 min_faves:2000
+35岁 min_faves:3000
+大厂 min_faves:3000
+互联网裁员 min_faves:2000
+打工 min_faves:3000
+加班 min_faves:3000
+996 min_faves:2000
+内卷 min_faves:3000
+躺平 min_faves:3000
+摆烂 min_faves:2000
+精神状态 min_faves:3000
+我服了 min_faves:2000
+无语 min_faves:3000
+离谱他妈 min_faves:1000
+傻逼 min_faves:3000
+恶心 min_faves:3000
+受不了 min_faves:2000
+第一次见 min_faves:2000
+头一回 min_faves:1500
+从来没见过 min_faves:2000
+留学生 min_faves:2000
+移民 min_faves:3000
+润 min_faves:2000
+日韩 min_faves:2000
+欧美 min_faves:2000
+外国网友 min_faves:1500
+翻译 min_faves:2000
+机翻 min_faves:1000
+自动翻译 min_faves:1000
