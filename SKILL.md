@@ -189,6 +189,8 @@ error 必须清零，warn 逐条判断。脚本查不出的，人工过这七项
 
 ### 第一步：定目标，只有两个选项
 
+写之前先读 `references/viral-mechanics.md` 的六条硬机制——尤其是「第三者在场」「可摘句」「藏率与倍数反向」这三条，它们是 288 条样本里唯一跨倍数层稳定成立的规律。
+
 | 目标 | 判据 | 长度 | 放什么 | 绝不放什么 |
 |---|---|---|---|---|
 | **倍数上限**（千倍传播） | 你要转发、要出圈、要让不认识你的人看到 | **100–150 字** | 立场、羞耻感、自嘲、群体对立、具体画面 | 链接、编号、数字承诺、收藏指令、清单 |
@@ -362,6 +364,7 @@ node "<技能目录>/scripts/x-lint.mjs" post.txt --max-weight 25000 --max-chars
 - `references/human-tone-rules.md` — 12 条规则全文、实测数据、X 级清单、人审区、改写六原则
 - `references/layout-spec.md` — L1–L30 版式规格
 - `references/viral-playbook.md` — 素人爆款剖析：判据、七种结构、钩子清单、真实样本台账
+- `references/viral-mechanics.md` — 爆款机制总纲：288 条逐条拆解，六条硬机制、四层写法差异、六条可抄句式
 - `references/viral-templates.md` — 十一型模板库：每型给真实样本、可填空骨架、适用场景、选型速查
 - `viral-hunt/` — 爆款采集管线（搜索页采集 / 单帖补全 / 倍数打分 / 蒸馏统计 / 换 IP），用法见其 README
 - `examples/before-after.md` — 真实基线输出与改后对照，逐处标规则
